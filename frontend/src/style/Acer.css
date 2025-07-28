@@ -1,0 +1,12 @@
+.title-acer{
+    text-align: center;
+    font-size: 2rem;
+ 
+ }
+ .cont-acer{
+    display: flex;
+    justify-content: center;
+    margin-top: 5rem;
+    position: sticky;
+
+}

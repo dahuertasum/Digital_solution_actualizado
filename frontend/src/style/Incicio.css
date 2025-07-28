@@ -1,0 +1,64 @@
+.top-categories{
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    margin-bottom: 3rem;
+}
+
+.container-gamer{
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 5px;
+    align-items: center;
+}
+.card-category{
+    
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 2rem;
+    gap: 2rem;
+}
+.card-category p{
+    font-size: 2.5rem;
+    font-family: sans-serif;
+    text-transform: capitalize;
+    position: relative;
+    font-family: 'Pacifico',cursive;
+}
+.card-category img{
+    width: 100%;
+    max-width: 400px;
+    border-radius: 10px; /* bordes redondeados */
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4); /* sombra para efecto moderno */
+    transition: transform 0.3s ease; /* animación al hacer hover */
+    cursor: pointer;
+
+}
+.card-category img:hover{
+    transform: scale(1.05); /* efecto zoom al pasar el mouse */
+    box-shadow: 0 0 20px #00ffffc0;
+
+}
+.container h1{
+    font-family: 'Pacifico',cursive;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 2rem;
+
+}
+
+
+
+
+
+
+
+.cont-pr{
+    display: flex;
+    flex-direction: wrap;
+    justify-content: center;
+    align-items: center;
+}

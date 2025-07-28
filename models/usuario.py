@@ -1,0 +1,454 @@
+from config import conexion, cursor
+import bcrypt
+from flask_jwt_extended import create_access_token
+
+class Usuario:
+    def __init__(self, nombre, email, contraseña, tipo_usuario):
+        self.nombre = nombre
+        self.email = email
+        self.contraseña = self.encriptar_contraseña(contraseña)
+        self.tipo_usuario = tipo_usuario
+    
+    def encriptar_contraseña(self, contraseña):
+        salt = bcrypt.gensalt()
+        return bcrypt.hashpw(contraseña.encode("utf-8"), salt).decode("utf-8")
+
+    def guardar(self):
+        try:
+            sql = "INSERT INTO usuarios (nombre, email, contraseña, tipo_usuario) VALUES (%s, %s, %s, %s)"
+            valores = (self.nombre, self.email, self.contraseña, self.tipo_usuario)
+            cursor.execute(sql, valores)
+            conexion.commit()
+            return True
+        except Exception as e:
+            print("Error al guardar usuario:", e)
+            return False
+        
+    def actualizar(id_usuarios, datos):
+        try:
+            cursor.execute("SELECT * FROM usuarios WHERE id_usuarios = %s", (id_usuarios,))
+            usuario = cursor.fetchone()
+
+            if not usuario:
+                return {"error": "Usuario no encontrado"}
+
+            # Construimos la consulta de actualización dinámicamente
+            sql = "UPDATE usuarios SET nombre = %s, email = %s, contraseña = %s, tipo_usuario = %s WHERE id_usuarios = %s"
+            valores = (
+                datos["nombre"],
+                datos["email"],
+                bcrypt.hashpw(datos["contraseña"].encode("utf-8"), bcrypt.gensalt()).decode("utf-8"),
+                datos["tipo_usuario"],
+                id_usuarios
+            )
+            cursor.execute(sql, valores)
+            conexion.commit()
+            return {"mensaje": "Usuario actualizado correctamente"}
+        except Exception as e:
+            print("Error al actualizar usuario:", e)
+            return {"error": "No se pudo actualizar el usuario"}
+        
+    @staticmethod
+    def eliminar(id_usuario):
+        try:
+            # Verificar si el usuario existe
+            cursor.execute("SELECT * FROM usuarios WHERE id_usuarios = %s", (id_usuario,))
+            usuario = cursor.fetchone()
+            
+            if not usuario:
+                return {"error": "Usuario no encontrado"}
+
+            # Si existe, eliminamos el usuario
+            sql = "DELETE FROM usuarios WHERE id_usuarios = %s"
+            cursor.execute(sql, (id_usuario,))
+            conexion.commit()
+
+            return {"mensaje": "Usuario eliminado correctamente"} if cursor.rowcount > 0 else {"error": "No se pudo eliminar"}
+        
+        except Exception as e:
+            print("Error al eliminar usuario:", e)
+            return {"error": "No se pudo eliminar el usuario"}
+
+
+
+
+    @staticmethod
+    def obtener_todos():
+        cursor.execute("SELECT id_usuarios, nombre, email, contraseña, tipo_usuario, id_rol FROM usuarios")  # No devolver contraseñas
+        usuarios = cursor.fetchall()
+        return [
+            {
+                "id_usuarios": usuario[0],
+                "nombre": usuario[1],
+                "email": usuario[2],
+                "contraseña": usuario[3],
+                "tipo_usuario": usuario[4],
+                "id_rol": usuario[5]
+            }
+            for usuario in usuarios
+        ]
+
+    @staticmethod
+    def obtener_por_email(email):
+        cursor.execute("SELECT * FROM usuarios WHERE email = %s", (email,))
+        usuario = cursor.fetchone()
+        return usuario
+
+    @staticmethod
+    def verificar_contraseña(contraseña_plana, contraseña_encriptada):
+        return bcrypt.checkpw(contraseña_plana.encode("utf-8"), contraseña_encriptada.encode("utf-8"))
+
+    @staticmethod
+    def generar_token(email):
+        return create_access_token(identity=email)  # Genera un token JWT
+    
+class Producto:
+
+     def __init__(self, nombre_producto, descripcion, precio, stock,id_proveedor):
+        self.nombre_producto = nombre_producto
+        self.descripcion = descripcion
+        self.precio = precio
+        self.stock = stock
+        self.id_proveedor = id_proveedor
+    
+     def guardar(self):
+        try:
+            sql = "INSERT INTO productos (nombre_producto, descripcion, precio, stock,id_proveedor) VALUES(%s,%s,%s,%s,%s)"
+            valores = (self.nombre_producto, self.descripcion, self.precio, self.stock,self.id_proveedor)
+            cursor.execute(sql, valores)
+            conexion.commit()
+            print("Producto guardado en la base de datos.")  
+            return True        
+        except Exception as e:
+            print("Error en guardar el producto:", str(e))  # <-- Muestra el error exacto
+            return {"error": "No se pudo actualizar el producto"}
+        
+    
+     @staticmethod
+     def obtener_por_id(id_producto):
+        try:
+            cursor.execute("""
+                SELECT p.id_producto, p.nombre_producto, p.descripcion, p.precio, p.stock,
+                    pr.id_proveedor, pr.nombre_empresa, pr.contacto, pr.email
+                FROM productos p
+                JOIN proveedores pr ON p.id_proveedor = pr.id_proveedor
+                WHERE p.id_producto = %s
+            """, (id_producto,))
+            producto = cursor.fetchone()
+            return producto if producto else None
+        except Exception as e:
+            print("Error al obtener el producto:", str(e))
+            return {"error": "No se pudo obtener el producto"}
+        
+     def obtener_todos():
+        try:
+            cursor.execute("SELECT id_producto, nombre_producto, descripcion, precio, stock, id_proveedor FROM productos")
+            producto = cursor.fetchall()
+            lista_productos = []
+            for prod in producto:
+                producto_dic = {
+
+                         "id_producto": prod[0],               
+                        "nombre_producto": prod[1],
+                        "descripcion": prod[2],
+                        "precio": float(prod[3]),
+                        "stock": int(prod[4]),
+                        "id_proveedor": int(prod[5])
+                 }      
+                
+                lista_productos.append(producto_dic)
+            print("diciconario",lista_productos) 
+            return lista_productos
+        except Exception as e:
+            print("Error al obtener los productos:", str(e))
+            return {"error": "No se pudo obtener la lista de productos"}
+
+        
+
+     def actualizar(id_producto, datos):
+            
+            try:
+
+                cursor.execute("SELECT * FROM productos WHERE id_producto = %s", (id_producto,))
+                usuario = cursor.fetchone()
+
+                if not usuario:
+                    return {"error": "producto no encontrado"}
+
+                # Construimos la consulta de actualización dinámicamente
+                sql = "UPDATE productos SET nombre_producto = %s, descripcion = %s, precio = %s, stock = %s, id_proveedor = %s WHERE id_producto = %s"
+                valores = (
+                    datos["nombre_producto"],
+                    datos["descripcion"],
+                    datos["precio"],
+                    datos["stock"],
+                    datos["id_proveedor"],
+                    id_producto
+                )
+                cursor.execute(sql, valores)
+                conexion.commit()
+                return {"mensaje": "Producto actualizado correctamente"}
+            except Exception as e:
+                print("Error al actualizar producto:", e)
+                return {"error": "No se pudo actualizar el producto"}
+            
+     @staticmethod
+     def eliminar(id_producto):
+        try:
+            # Verificar si el producto existe
+            cursor.execute("SELECT * FROM productos WHERE id_producto = %s", (id_producto,))
+            producto = cursor.fetchone()
+            
+            if not producto:
+                return {"error": "Producto no encontrado"}
+
+            # Si existe, eliminamos el producto
+            sql = "DELETE FROM productos WHERE id_producto = %s"
+            cursor.execute(sql, (id_producto,))
+            conexion.commit()
+
+            return {"mensaje": "Producto eliminado correctamente"} if cursor.rowcount > 0 else {"error": "No se pudo eliminar"}
+        
+        except Exception as e:
+            print("Error al eliminar producto:", e)
+            return {"error": "No se pudo eliminar el producto"}
+        
+
+     @staticmethod
+     def filtrar_productos(nombre=None, precio_min=None, precio_max=None, stock_min=None):
+
+        
+
+        # Construcción dinámica de la consulta SQL
+        query = "SELECT * FROM productos WHERE 1=1"
+        params = []
+
+        if nombre:
+            query += " AND nombre_producto LIKE %s"
+            params.append(f"%{nombre}%")
+        if precio_min is not None:
+            query += " AND precio >= %s"
+            params.append(precio_min)
+        if precio_max is not None:
+            query += " AND precio <= %s"
+            params.append(precio_max)
+        if stock_min is not None:
+            query += " AND stock >= %s"
+            params.append(stock_min)
+        print("Consulta SQL:", query)  # Depuración
+        print("Parámetros:", params)  # Depuración
+
+        cursor.execute(query, params)
+        productos = cursor.fetchall()
+        print("Resultados obtenidos:", productos)  # Depuración
+
+
+        # Convertir los productos a un formato JSON serializable
+        productos_lista = [
+            {
+                "id_producto": p[0],
+                "nombre_producto": p[1],
+                "descripcion": p[2],
+                "precio": p[3],
+                "stock": p[4],
+                "id_proveedor": p[5],
+            }
+            for p in productos
+        ]
+        return productos_lista
+
+class Proveedores:
+    def __init__(self,nombre_empresa,contacto,email):
+        self.nombre_empresa = nombre_empresa
+        self.contacto = contacto
+        self.email = email
+
+    def guardar(self):
+        try:                  
+            sql = "INSERT INTO proveedores (nombre_empresa, contacto, email) VALUES (%s, %s, %s)"  # <-- Cambié VALUE a VALUES
+            valores = (self.nombre_empresa, self.contacto, self.email)
+            cursor.execute(sql, valores)
+            conexion.commit()
+            print("Proveedor guardado en la base de datos.")
+            return True
+        except Exception as e:        
+            print("Error en guardar el proveedor:", str(e))  
+            return {"error": "No se pudo guardar el proveedor"}
+
+        
+    @staticmethod
+    def obtener_todos():
+        try:
+            cursor.execute("SELECT * FROM proveedores")
+            proveedores = cursor.fetchall()
+            return proveedores
+        except Exception as e:
+            print("Error al obtener los proveedores:", str(e))
+            return {"error": "No se pudo obtener la lista de proveedores"}
+        
+
+    def actualizar(id_proveedor, datos):
+            
+            try:
+
+                cursor.execute("SELECT * FROM proveedores WHERE id_proveedor = %s", (id_proveedor,))
+                proveedor = cursor.fetchone()
+
+                if not proveedor:
+                    return {"error": "proveedor no encontrado"}
+
+                # Construimos la consulta de actualización dinámicamente
+                sql = "UPDATE proveedores SET nombre_empresa = %s, contacto = %s, email = %s WHERE id_proveedor = %s"
+                valores = (
+                    datos["nombre_empresa"],
+                    datos["contacto"],
+                    datos["email"],                                     
+                    id_proveedor
+                )
+                cursor.execute(sql, valores)
+                conexion.commit()
+                return {"mensaje": "proveedores actualizado correctamente"}
+            except Exception as e:
+                print("Error al actualizar proveedores:", e)
+                return {"error": "No se pudo actualizar el proveedores"}
+            
+    @staticmethod
+    def eliminar(id_proveedor):
+        try:
+            # Verificar si el proveedor existe
+            cursor.execute("SELECT * FROM proveedores WHERE id_proveedor = %s", (id_proveedor,))
+            proveedor = cursor.fetchone()
+            
+            if not proveedor:
+                return {"error": "proveedores no encontrado"}
+
+            # Si existe, eliminamos el proveedor
+            sql = "DELETE FROM proveedores WHERE id_proveedor = %s"
+            cursor.execute(sql, (id_proveedor,))
+            conexion.commit()
+
+            return {"mensaje": "proveedor eliminado correctamente"} if cursor.rowcount > 0 else {"error": "No se pudo eliminar"}
+        
+        except Exception as e:
+            print("Error al eliminar proveedor:", e)
+            return {"error": "No se pudo eliminar el proveedor"}
+
+class Clientes:
+
+    def __init__(self, id_usuarios,direccion,telefono):
+        self.id_usuarios = id_usuarios
+        self.direccion = direccion
+        self.telefono= telefono
+
+    def guardar(self):
+
+        try:
+            sql ="INSERT INTO clientes (id_usuarios, direccion, telefono) VALUES (%s,%s,%s)"
+            valores = (self.id_usuarios,self.direccion, self.telefono)
+            cursor.execute(sql,valores)
+            conexion.commit()
+            print("Clientes Guardado Correctamente")
+            return True
+        except Exception as e:
+            print("Error en guardar el proveedor:", str(e))  
+            return {"error": "No se pudo guardar el proveedor"}
+        
+    @staticmethod
+    def obtener_todos():
+        try:
+            cursor.execute("SELECT * FROM clientes")
+            clientes = cursor.fetchall()
+            return clientes
+        except Exception as e:
+            print("Error al obtener los clientes:", str(e))
+            return {"error": "No se pudo obtener la lista de clientes"}
+        
+    def actualizar(id_clientes, datos):
+            
+            try:
+
+                cursor.execute("SELECT * FROM clientes WHERE id_clientes = %s", (id_clientes,))
+                cliente = cursor.fetchone()
+
+                if not cliente:
+                    return {"error": "cliente no encontrado"}
+
+                # Construimos la consulta de actualización dinámicamente
+                sql = "UPDATE clientes SET id_usuarios = %s, direccion = %s, telefono = %s WHERE id_clientes = %s"
+                valores = (
+                    datos["id_usuarios"],
+                    datos["direccion"],
+                    datos["telefono"],                                     
+                    id_clientes
+                )
+                cursor.execute(sql, valores)
+                conexion.commit()
+                return {"mensaje": "clientes actualizado correctamente"}
+            except Exception as e:
+                print("Error al actualizar clientes:", e)
+                return {"error": "No se pudo actualizar el clientes"}
+            
+    @staticmethod
+    def eliminar(id_clientes):
+        try:
+            # Verificar si el cliente existe
+            cursor.execute("SELECT * FROM clientes WHERE id_clientes = %s", (id_clientes,))
+            cliente = cursor.fetchone()
+            
+            if not cliente:
+                return {"error": "clientes no encontrado"}
+
+            # Si existe, eliminamos el cliente
+            sql = "DELETE FROM clientes WHERE id_clientes = %s"
+            cursor.execute(sql, (id_clientes,))
+            conexion.commit()
+
+            return {"mensaje": "cliente eliminado correctamente"} if cursor.rowcount > 0 else {"error": "No se pudo eliminar"}
+        
+        except Exception as e:
+            print("Error al eliminar cliente:", e)
+            return {"error": "No se pudo eliminar el cliente"}
+        
+class Ventas:
+
+    def __init__(self,fecha_venta, id_clientes, total, metodo_pago, id_usuarios):
+        self.fecha_venta = fecha_venta
+        self.id_clientes = id_clientes
+        self.total = total
+        self.metodo_pago = metodo_pago
+        self.id_usuarios = id_usuarios
+
+    def guardar(self):
+
+        try:
+            sql = "INSERT INTO ventas ( fecha_venta, id_clientes, total, metodo_pago, id_usuarios) VALUES (%s,%s,%s,%s,%s)" 
+            valores = (self.fecha_venta, self.id_clientes, self.total, self.metodo_pago, self.id_usuarios)
+            cursor.execute(sql, valores)
+            conexion.commit()
+            print("La venta fue  Guardada Correctamente")
+            return True
+
+
+        except Exception as e:
+            print("Error al guardar venta",e)
+            return {"error": "No se pudo crear la venta"}
+
+            
+
+
+        
+        
+
+    
+
+            
+
+    
+
+
+
+
+
+
+
+

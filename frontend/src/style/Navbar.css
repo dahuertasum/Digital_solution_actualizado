@@ -1,0 +1,93 @@
+header{
+
+  width: 100%;
+
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  
+  
+  
+}
+
+
+
+
+/* NAVBAR GENERAL */
+.navbar {
+    
+    display: flex;
+    align-items: center;
+    justify-content: center; /* Acomoda el logo a la izquierda y los links a la derecha */
+    padding: 1rem 2rem;
+    gap: 3rem;
+    background-color: #f8f9fa; /* Fondo claro (puedes cambiarlo) */
+  }
+  
+  /* LISTA PRINCIPAL DE ENLACES */
+  .nav-links {
+    display: flex;
+    gap: 6rem;
+    list-style: none;      /* Quita los puntos de la lista */
+    margin: 0;
+    padding: 0;
+    font-size: 25px;        /* Tamaño de fuente ajustado */
+    cursor: pointer;
+    
+  }
+  
+  /* ESTILO DE ENLACES PRINCIPALES */
+  .nav-links li a {
+    text-decoration: none;
+    font-weight: bold;
+    color: #1f2937;         /* Negro suave (más amigable visualmente que negro puro) */
+    transition: color 0.3s ease;
+  }
+  
+  .nav-links li a:hover {
+    color: #00b4d8;         /* Color al pasar el mouse */
+  }
+  
+  /* SUBMENÚS (como Asus, Acer...) */
+  .nav-links li {
+    position: relative;     /* Necesario para que el submenú se posicione relativo a este */
+  }
+  
+  .nav-links li ul {
+    display: none;          /* Oculto por defecto */
+    position: absolute;
+    top: 2.5rem;
+    left: 0;
+    background-color: #1e293b; /* Fondo del submenú */
+    padding: 0.5rem 0;
+    border-radius: 0.5rem;
+    min-width: 150px;
+    z-index: 1000;
+    list-style: none;
+  }
+  
+  /* Mostrar submenú al pasar el mouse */
+  .nav-links li:hover ul {
+    display: block;
+  }
+  
+  /* Ítems del submenú */
+  .nav-links li ul li {
+    padding: 0.5rem 1rem;
+  }
+  
+  /* Enlaces dentro del submenú */
+  .nav-links li ul li a {
+    color: white;
+    display: block;
+    text-decoration: none;
+    transition: background 0.2s ease;
+  }
+  
+  /* Hover sobre ítems del submenú */
+  .nav-links li ul li a:hover {
+    background-color: #334155;
+    border-radius: 0.3rem;
+  }
+  
+  

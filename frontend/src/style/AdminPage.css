@@ -1,0 +1,74 @@
+.dashboard {
+  display: flex;
+  height: 100vh;
+  background-color: #f4f9fb;
+  font-family: 'Segoe UI', sans-serif;
+  margin-top: -4rem;
+
+ 
+}
+
+.sidebar {
+  width: 230px;
+  background-color: #00b4d8;
+  padding: 30px 20px;
+  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.sidebar h2 {
+  color: white;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.sidebar button {
+  background: none;
+  border: none;
+  color: white;
+  padding: 10px 0;
+  text-align: left;
+  cursor: pointer;
+  font-size: 16px;
+  transition: all 0.2s ease;
+}
+
+.sidebar button:hover {
+  background-color: #0077b6;
+  padding-left: 10px;
+}
+
+.logout {
+  margin-top: 40px;
+  text-align: center;
+}
+
+.logout button {
+  background-color: #caf0f8;
+  color: #023e8a;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.logout button:hover {
+  background-color: #ade8f4;
+}
+
+.main-content {
+  flex-grow: 1;
+  padding: 40px;
+  
+}
+
+.main-content h1 {
+  color: #023e8a;
+  font-size: 28px;
+  margin-bottom: 10px;
+}
+.boton-admin{
+  cursor: pointer;
+}

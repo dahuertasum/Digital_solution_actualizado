@@ -1,0 +1,102 @@
+/* Estilo general del contenedor */
+.container-clientes {
+  background-color: #f1f5f9;
+  padding: 40px;
+  border-radius: 12px;
+  width: 90%;
+  max-width: 1200px;
+  margin: 30px auto;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+  font-family: 'Poppins', sans-serif;
+}
+
+/* Título */
+.container-clientes h1 {
+  font-size: 28px;
+  font-weight: 600;
+  color: #0c2f4a;
+  margin-bottom: 30px;
+}
+
+/* Formulario de cliente */
+.form-clientes {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.input-cliente {
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  font-size: 14px;
+  flex: 1;
+  min-width: 200px;
+}
+
+.boton-crear-cliente {
+  background-color: #198754;
+  color: white;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.boton-crear-cliente:hover {
+  background-color: #157347;
+}
+
+/* Lista de clientes */
+.lista-clientes {
+  margin-top: 30px;
+}
+
+.lista-clientes ul {
+  list-style: none;
+  padding: 10px 20px;
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #ffffff;
+  border-radius: 10px;
+  border-left: 6px solid #0077cc;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+  font-size: 15px;
+}
+
+.lista-clientes ul.header {
+  background-color: #dbefff;
+  font-weight: bold;
+  color: #0c2f4a;
+  border-left: none;
+}
+
+.boton-eliminar,
+.boton-modificar {
+  background-color: #dc3545;
+  border: none;
+  color: white;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+  margin-left: 8px;
+  transition: background-color 0.2s ease;
+}
+
+.boton-modificar {
+  background-color: #0d6efd;
+}
+
+.boton-eliminar:hover {
+  background-color: #b02a37;
+}
+
+.boton-modificar:hover {
+  background-color: #0b5ed7;
+}

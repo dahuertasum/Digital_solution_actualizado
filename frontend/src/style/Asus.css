@@ -1,0 +1,13 @@
+.title-asus{
+   
+   text-align: center;
+   font-size: 2rem;
+
+}
+.cont-asus{
+    display: flex;
+    justify-content: center;
+    margin-top: 5rem;
+    position: sticky;
+
+}
