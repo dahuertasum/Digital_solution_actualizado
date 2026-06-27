@@ -1,54 +1,119 @@
-.container-create-product {
-  padding: 30px;
-  background-color: #E0F7FA; /* Azul hielo */
-  border-radius: 12px;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-  width: 90%;
-  max-width: 1100px;
-  margin-top: 40px;
+.container-create-product{
+   background:#ffffff;
+
+    padding:30px;
+
+    border-radius:15px;
+
+    box-shadow:0 5px 20px rgba(0,0,0,.08);
+
+    margin:20px;
 }
 
-.container-create-product h2 {
-  font-size: 28px;
-  margin-bottom: 20px;
-  color: #0077b6; /* Azul profundo */
-  font-weight: 700;
-  font-family: 'Segoe UI', sans-serif;
+.titulo-seccion{
+
+   
+    color:#0d4b9e;
+
+    margin-bottom:25px;
+
 }
 
-.form-create {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  justify-content: center;
+.form-create{
+
+    display:flex;
+
+    gap:15px;
+
+    flex-wrap:wrap;
+
+    align-items:center;
+
 }
 
-.create-input {
-  font-size: 16px;
-  padding: 10px 15px;
-  border-radius: 8px;
-  border: 1px solid #ccc;
-  flex: 1;
-  min-width: 140px;
-  transition: border 0.3s ease;
+.create-input{
+    flex:1;
+
+    min-width:180px;
+
+    padding:12px;
+
+    border:1px solid #d9d9d9;
+
+    border-radius:8px;
+
+    font-size:15px;
+
 }
 
-.create-input:focus {
-  border: 1px solid #00b4d8;
-  outline: none;
+.create-input:focus{
+
+   outline:none;
+
+    border-color:#0d6efd;
+
+    box-shadow:0 0 5px rgba(13,110,253,.3);
+
 }
 
-.boton-create {
-  background-color: #00b4d8;
-  color: white;
-  font-size: 16px;
-  padding: 10px 20px;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: background-color 0.3s ease;
+.boton-create{
+
+    background:#0d6efd;
+
+    color:white;
+
+    border:none;
+
+    padding:12px 25px;
+
+    border-radius:8px;
+
+    cursor:pointer;
+
+    font-weight:bold;
+
+    transition:.3s;
+
 }
 
-.boton-create:hover {
-  background-color: #0077b6;
+.boton-create:hover{
+
+    background:#087fa3;
+
+}
+
+.linea{
+
+    margin:30px 0;
+
+    border:none;
+
+    border-top:1px solid #cfcfcf;
+
+}
+
+.listado-container{
+
+    background:white;
+
+    border-radius:15px;
+
+    padding:25px;
+
+    box-shadow:0 4px 12px rgba(0,0,0,.08);
+
+}
+
+.title-list{
+
+    text-align:center;
+
+    color:#003b8f;
+
+    margin-bottom:25px;
+
+    font-size:32px;
+
+    font-weight:bold;
+
 }

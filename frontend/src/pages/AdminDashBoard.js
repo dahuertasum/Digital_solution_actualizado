@@ -1,13 +1,12 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import DashboardGraficos from "../components/DashboardGraficos";
 import '../style/AdminPage.css';
+import CrearCliente from "./CrearCliente";
 import CrearProducPage from "./CrearProductPage";
-import ProductosPage from "./ProductosPage";
+import CrearProve from "./CrearProve";
 import CrearUsuarios from "./CrearUsuarios";
 import CrearVentas from "./CrearVentas";
-import CrearCliente from "./CrearCliente";
-import CrearProve from "./CrearProve";
-import DashboardGraficos from "../components/DashboardGraficos";
 
 
 
@@ -19,16 +18,19 @@ function AdminDashBoard(){
   
     useEffect(() => {
         const tipo_usuario = localStorage.getItem("tipo_usuario");
-        
-       
 
-       
-        if (tipo_usuario && tipo_usuario.toLowerCase() !== "admin") {
-            navigate("/loginPage");
+        // si NO existe → ir al login
+        if (!tipo_usuario) {
+            navigate("/loginpage");
+            return;
         }
-      
-    },[navigate]);
 
+        // si existe pero NO es admin → ir al login
+        if (tipo_usuario.toLowerCase() !== "admin") {
+            navigate("/loginpage");
+        }
+
+    }, [navigate]);
     const nombreUsuario = localStorage.getItem('nombreUsuario');
   
 
@@ -39,9 +41,8 @@ function AdminDashBoard(){
 
             <div className="sidebar">
                 <h2  className="boton-admin"   onClick={() => setSeccionActiva("admin")}>Panel Admin</h2>
-                <button onClick={() => setSeccionActiva("crearProducto")}>Crear Producto</button>
-                <button onClick={() => setSeccionActiva("crearVenta")}>Crear Venta</button>
-                <button onClick={() => setSeccionActiva("listProduct")}>Lista de Productos</button>
+                <button onClick={() => setSeccionActiva("crearProducto")}>Productos</button>
+                <button onClick={() => setSeccionActiva("crearVenta")}>Ventas</button>                
                 <button onClick={() => setSeccionActiva("crearCliente")}>Clientes</button>
                 <button onClick={() => setSeccionActiva("crearProve")}>Proveedores</button>
                 <button onClick={() => setSeccionActiva("crearUsuario")}>Usuarios</button>
@@ -50,29 +51,27 @@ function AdminDashBoard(){
                 <div className="logout">
                     <button onClick={() => {
                         localStorage.clear();
-                        navigate("/loginPage");
+                        navigate("/loginpage");
                     }}>Cerrar Sesión</button>
                 </div>
             </div>
 
             <div className="main-content">
-                <h1>¡Bienvenido,{nombreUsuario}! Eres el Mejor </h1>
-                {seccionActiva === "admin" &&  <DashboardGraficos/>}
-               
 
-               
+                <h1>¡Bienvenido, {nombreUsuario}! 👋</h1>
+
+                {seccionActiva === "admin" && <DashboardGraficos />}
+
                 {seccionActiva === "crearProducto" && <CrearProducPage />}
-                {seccionActiva === "crearVenta" && <p>Aquí irá el formulario de crear venta</p>}
-                {seccionActiva === "listProduct" && <ProductosPage />}
-                {seccionActiva === "crearUsuario" && <CrearUsuarios />}
+
                 {seccionActiva === "crearVenta" && <CrearVentas />}
-                {seccionActiva === "crearProve" && <CrearProve />}
+
                 {seccionActiva === "crearCliente" && <CrearCliente />}
 
-               
-                
-                
-                {/* Puedes añadir aquí tarjetas, gráficos o tablas */}
+                {seccionActiva === "crearProve" && <CrearProve />}
+
+                {seccionActiva === "crearUsuario" && <CrearUsuarios />}
+
             </div>
         </div>
     )

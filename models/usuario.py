@@ -1,39 +1,72 @@
 from config import conexion, cursor
 import bcrypt
+import mysql.connector
+import json
+
 from flask_jwt_extended import create_access_token
 
 class Usuario:
-    def __init__(self, nombre, email, contraseña, tipo_usuario):
+    def __init__(self, nombre, email, contraseña, tipo_usuario,id_rol):
         self.nombre = nombre
         self.email = email
         self.contraseña = self.encriptar_contraseña(contraseña)
         self.tipo_usuario = tipo_usuario
-    
+        self.id_rol = id_rol
+
     def encriptar_contraseña(self, contraseña):
         salt = bcrypt.gensalt()
         return bcrypt.hashpw(contraseña.encode("utf-8"), salt).decode("utf-8")
 
+    # ------------------------------
+    # MÉTODO PARA CREAR UN USUARIO
+    # ------------------------------
     def guardar(self):
         try:
-            sql = "INSERT INTO usuarios (nombre, email, contraseña, tipo_usuario) VALUES (%s, %s, %s, %s)"
-            valores = (self.nombre, self.email, self.contraseña, self.tipo_usuario)
+            conexion = mysql.connector.connect(
+                host="localhost",
+                user="root",
+                password="Daniel199706*",
+                database="digital_solution"
+            )
+            cursor = conexion.cursor()
+
+            sql = """INSERT INTO usuarios 
+                    (nombre, email, contraseña, tipo_usuario,id_rol) 
+                    VALUES (%s, %s, %s, %s,%s)"""
+
+            valores = (self.nombre, self.email, self.contraseña, self.tipo_usuario,self.id_rol)
+
+            print("INSERTANDO:", valores)  # 👈 PARA VER QUE LLEGA BIEN
+
             cursor.execute(sql, valores)
             conexion.commit()
+
+            cursor.close()
+            conexion.close()
             return True
+
         except Exception as e:
-            print("Error al guardar usuario:", e)
+            print("🔥 ERROR REAL:", e)   # 👈 ESTE ES EL QUE NECESITO VER
             return False
-        
+
+    # ------------------------------
+    # ACTUALIZAR USUARIO
+    # ------------------------------
+    @staticmethod
     def actualizar(id_usuarios, datos):
         try:
-            cursor.execute("SELECT * FROM usuarios WHERE id_usuarios = %s", (id_usuarios,))
-            usuario = cursor.fetchone()
+            conexion = mysql.connector.connect(
+                host="localhost",
+                user="root",
+                password="Daniel199706*",
+                database="digital_solution"
+            )
+            cursor = conexion.cursor()
 
-            if not usuario:
-                return {"error": "Usuario no encontrado"}
+            sql = """UPDATE usuarios 
+                     SET nombre=%s, email=%s, contraseña=%s, tipo_usuario=%s 
+                     WHERE id_usuarios=%s"""
 
-            # Construimos la consulta de actualización dinámicamente
-            sql = "UPDATE usuarios SET nombre = %s, email = %s, contraseña = %s, tipo_usuario = %s WHERE id_usuarios = %s"
             valores = (
                 datos["nombre"],
                 datos["email"],
@@ -41,41 +74,63 @@ class Usuario:
                 datos["tipo_usuario"],
                 id_usuarios
             )
+
             cursor.execute(sql, valores)
             conexion.commit()
+
+            cursor.close()
+            conexion.close()
+
             return {"mensaje": "Usuario actualizado correctamente"}
         except Exception as e:
             print("Error al actualizar usuario:", e)
             return {"error": "No se pudo actualizar el usuario"}
-        
+
+    # ------------------------------
+    # ELIMINAR USUARIO
+    # ------------------------------
     @staticmethod
     def eliminar(id_usuario):
         try:
-            # Verificar si el usuario existe
-            cursor.execute("SELECT * FROM usuarios WHERE id_usuarios = %s", (id_usuario,))
-            usuario = cursor.fetchone()
-            
-            if not usuario:
-                return {"error": "Usuario no encontrado"}
+            conexion = mysql.connector.connect(
+                host="localhost",
+                user="root",
+                password="Daniel199706*",
+                database="digital_solution"
+            )
+            cursor = conexion.cursor()
 
-            # Si existe, eliminamos el usuario
-            sql = "DELETE FROM usuarios WHERE id_usuarios = %s"
+            sql = "DELETE FROM usuarios WHERE id_usuarios=%s"
             cursor.execute(sql, (id_usuario,))
             conexion.commit()
 
-            return {"mensaje": "Usuario eliminado correctamente"} if cursor.rowcount > 0 else {"error": "No se pudo eliminar"}
-        
+            cursor.close()
+            conexion.close()
+
+            return {"mensaje": "Usuario eliminado correctamente"}
         except Exception as e:
             print("Error al eliminar usuario:", e)
             return {"error": "No se pudo eliminar el usuario"}
 
-
-
-
+    # ------------------------------
+    # OBTENER TODOS
+    # ------------------------------
     @staticmethod
     def obtener_todos():
-        cursor.execute("SELECT id_usuarios, nombre, email, contraseña, tipo_usuario, id_rol FROM usuarios")  # No devolver contraseñas
+        conexion = mysql.connector.connect(
+            host="localhost",
+            user="root",
+            password="Daniel199706*",
+            database="digital_solution"
+        )
+        cursor = conexion.cursor()
+
+        cursor.execute("SELECT id_usuarios, nombre, email, contraseña, tipo_usuario, id_rol FROM usuarios")
         usuarios = cursor.fetchall()
+
+        cursor.close()
+        conexion.close()
+
         return [
             {
                 "id_usuarios": usuario[0],
@@ -88,20 +143,27 @@ class Usuario:
             for usuario in usuarios
         ]
 
+    # ------------------------------
+    # BUSCAR POR EMAIL
+    # ------------------------------
     @staticmethod
     def obtener_por_email(email):
-        cursor.execute("SELECT * FROM usuarios WHERE email = %s", (email,))
+        conexion = mysql.connector.connect(
+            host="localhost",
+            user="root",
+            password="Daniel199706*",
+            database="digital_solution"
+        )
+        cursor = conexion.cursor(dictionary=True)
+
+        cursor.execute("SELECT * FROM usuarios WHERE email=%s", (email,))
         usuario = cursor.fetchone()
+
+        cursor.close()
+        conexion.close()
+
         return usuario
 
-    @staticmethod
-    def verificar_contraseña(contraseña_plana, contraseña_encriptada):
-        return bcrypt.checkpw(contraseña_plana.encode("utf-8"), contraseña_encriptada.encode("utf-8"))
-
-    @staticmethod
-    def generar_token(email):
-        return create_access_token(identity=email)  # Genera un token JWT
-    
 class Producto:
 
      def __init__(self, nombre_producto, descripcion, precio, stock,id_proveedor):
@@ -256,6 +318,25 @@ class Producto:
             for p in productos
         ]
         return productos_lista
+     @staticmethod
+     def actualizar_stock(id_producto, cantidad):
+
+            try:
+
+                sql = """
+                UPDATE productos
+                SET stock = stock - %s
+                WHERE id_producto = %s
+                """
+
+                cursor.execute(sql, (cantidad, id_producto))
+                conexion.commit()
+
+                return True
+
+            except Exception as e:
+                print("Error actualizando stock:", e)
+                return False
 
 class Proveedores:
     def __init__(self,nombre_empresa,contacto,email):
@@ -411,7 +492,7 @@ class Clientes:
         
 class Ventas:
 
-    def __init__(self,fecha_venta, id_clientes, total, metodo_pago, id_usuarios):
+    def __init__(self, fecha_venta, id_clientes, total, metodo_pago, id_usuarios):
         self.fecha_venta = fecha_venta
         self.id_clientes = id_clientes
         self.total = total
@@ -420,20 +501,116 @@ class Ventas:
 
     def guardar(self):
 
+
         try:
-            sql = "INSERT INTO ventas ( fecha_venta, id_clientes, total, metodo_pago, id_usuarios) VALUES (%s,%s,%s,%s,%s)" 
-            valores = (self.fecha_venta, self.id_clientes, self.total, self.metodo_pago, self.id_usuarios)
+
+            sql = """
+            INSERT INTO ventas
+            (fecha_venta, id_clientes, total, metodo_pago, id_usuarios)
+            VALUES (%s,%s,%s,%s,%s)
+            """
+
+            valores = (
+                self.fecha_venta,
+                self.id_clientes,
+                self.total,
+                self.metodo_pago,
+                self.id_usuarios
+            )
+
             cursor.execute(sql, valores)
             conexion.commit()
-            print("La venta fue  Guardada Correctamente")
-            return True
 
+            print("La venta fue guardada correctamente")
+
+            # Devuelve el id de la venta creada
+            return cursor.lastrowid
 
         except Exception as e:
-            print("Error al guardar venta",e)
-            return {"error": "No se pudo crear la venta"}
 
-            
+            print("Error al guardar venta:", e)
+
+            # Devuelve None cuando falle
+            return None
+    @staticmethod
+    def obtener_todas():
+
+        try:
+
+            cursor.execute("""
+                SELECT
+                    id_venta,
+                    fecha_venta,
+                    id_clientes,
+                    total,
+                    metodo_pago,
+                    id_usuarios
+                FROM ventas
+                ORDER BY id_venta DESC
+            """)
+
+            ventas = cursor.fetchall()
+
+            lista = []
+
+            for venta in ventas:
+
+                lista.append({
+
+                    "id_venta": venta[0],
+                    "fecha_venta": str(venta[1]),
+                    "id_clientes": venta[2],
+                    "total": float(venta[3]),
+                    "metodo_pago": venta[4],
+                    "id_usuarios": venta[5]
+
+                })
+
+            return lista
+
+        except Exception as e:
+
+            print(e)
+            return []
+
+class DetalleVenta:
+
+    def __init__(self,id_venta,id_producto,cantidad,precio,subtotal):
+
+        self.id_venta = id_venta
+        self.id_producto = id_producto
+        self.cantidad = cantidad
+        self.precio = precio
+        self.subtotal = subtotal
+
+
+    def guardar(self):
+
+        try:
+
+            sql = """
+            INSERT INTO detalle_ventas
+            (id_venta,id_producto,cantidad,precio,subtotal)
+            VALUES(%s,%s,%s,%s,%s)
+            """
+
+            valores = (
+                self.id_venta,
+                self.id_producto,
+                self.cantidad,
+                self.precio,
+                self.subtotal
+            )
+
+            cursor.execute(sql,valores)
+            conexion.commit()
+
+            return True
+
+        except Exception as e:
+
+            print(e)
+            return False      
 
 
         

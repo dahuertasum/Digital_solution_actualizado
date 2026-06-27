@@ -60,6 +60,7 @@
     font-size: 15px;
     cursor: pointer;
     transition: background-color 0.3s ease;
+    margin-top: 20px;
   }
   
   .login-button:hover {
@@ -83,4 +84,9 @@
       transform: translateY(0);
     }
   }
+.captcha{
+  display: flex;
+  justify-content: center;
+}
+  
   

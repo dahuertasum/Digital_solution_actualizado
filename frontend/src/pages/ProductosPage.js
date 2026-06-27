@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from "react-router-dom";
 import '../style/ProductosPage.css';
 
@@ -41,37 +41,83 @@ function ProductosPage() {
   const handlePageChange = (pageNumber) => setCurrentPage(pageNumber);
 
   return (
-    <div className='product-list'>
-      <h1 className='title-list'>Lista de Productos</h1>
-      <ul className='ul-list'>
-        {currentProductos.map((producto) => (
-          <li className='li-list' key={producto.id_producto}>
-            <div className="product-info">
-              <span className="name">{producto.nombre_producto}</span>
-              <span className="description">{producto.descripcion}</span>
-              <span className="price">${producto.precio}</span>
-            </div>
-            <div className="product-actions">
-              <button className="btn-edit">Editar</button>
-              <button className="btn-delete">Eliminar</button>
-            </div>
-          </li>
-        ))}
-      </ul>
 
-      {/* Botones de paginación */}
-      <div className="pagination">
-        {Array.from({ length: totalPages }, (_, index) => (
-          <button
-            key={index + 1}
-            className={`page-button ${currentPage === index + 1 ? 'active' : ''}`}
-            onClick={() => handlePageChange(index + 1)}
-          >
-            {index + 1}
-          </button>
-        ))}
-      </div>
+    <div className="table-container">
+
+        <h2 className="table-title">
+            Productos Registrados
+        </h2>
+
+        <table className="table-admin">
+
+            <thead>
+
+                <tr>
+                    <th>ID</th>
+                    <th>Producto</th>
+                    <th>Descripción</th>
+                    <th>Precio</th>
+                    <th>Acciones</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {currentProductos.map((producto)=>(
+
+                    <tr key={producto.id_producto}>
+
+                        <td>{producto.id_producto}</td>
+
+                        <td>{producto.nombre_producto}</td>
+
+                        <td>{producto.descripcion}</td>
+
+                        <td>${Number(producto.precio).toLocaleString()}</td>
+
+                        <td>
+
+                            <button className="btn-edit">
+                                Editar
+                            </button>
+
+                            <button className="btn-delete">
+                                Eliminar
+                            </button>
+
+                        </td>
+
+                    </tr>
+
+                ))}
+
+            </tbody>
+
+        </table>
+
+        <div className="pagination">
+
+            {Array.from({length:totalPages},(_,index)=>(
+
+                <button
+                    key={index}
+                    className={`page-button ${
+                        currentPage===index+1 ? "active":""
+                    }`}
+                    onClick={()=>handlePageChange(index+1)}
+                >
+
+                    {index+1}
+
+                </button>
+
+            ))}
+
+        </div>
+
     </div>
+
   );
 }
 

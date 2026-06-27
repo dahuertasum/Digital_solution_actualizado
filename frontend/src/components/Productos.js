@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useCart } from "../context/CartContext";
 import '../style/Productos.css';
 
 function Productos({ lista, agregarCarito, imagenes }) {
@@ -10,6 +10,7 @@ function Productos({ lista, agregarCarito, imagenes }) {
       minimumFractionDigits: 0
     });
   };
+  const { agregarProducto } = useCart();
 
   return (
     <div className="galeria">
@@ -45,7 +46,8 @@ function Productos({ lista, agregarCarito, imagenes }) {
             <p className="precio-normal">{formatearPrecio(item.precio)}</p>
           )}
 
-          <button className="boton-agregar" onClick={() => agregarCarito(item)}>
+          <button className="boton-agregar" onClick={() => agregarProducto({ ...item,imagen: imagenes[item.id].imagen})}
+          >
             Añadir al Carrito
           </button>
         </div>

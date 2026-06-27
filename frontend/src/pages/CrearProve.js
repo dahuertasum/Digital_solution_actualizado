@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
 import axios from "axios";
+import { useEffect, useState } from 'react';
 import '../style/CrearProve.css'; // Asegúrate de crear este archivo
 
 function CrearProve() {

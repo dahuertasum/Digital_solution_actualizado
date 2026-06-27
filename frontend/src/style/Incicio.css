@@ -1,18 +1,28 @@
-.top-categories{
-    display: flex;
-    flex-direction: column;
-    gap: 2rem;
-    margin-bottom: 3rem;
+.carousel-container {
+    position: relative;
+    width: 100%;
+    max-width: 100rem;   /* 🔥 limita el ancho máximo */
+    margin: 0 auto;      /* 🔥 centra el carrusel */
+    overflow: hidden;
+    padding: 20px 0;
 }
 
-.container-gamer{
+.carousel-track {
     display: grid;
-    grid-template-columns: repeat(3,1fr);
-    gap: 5px;
-    align-items: center;
-}
-.card-category{
+    grid-auto-flow: column; /* 👉 Hace que los elementos se coloquen en fila horizontal */
+    grid-auto-columns: 300px; /* 👉 Cada "slide" tendrá 250px de ancho */
     
+    gap: 40px;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    padding: 10px;
+}
+
+.carousel-track::-webkit-scrollbar {
+    display: none; /* Oculta la barra de scroll en Chrome */
+}
+
+.card-category {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -20,33 +30,74 @@
     border-radius: 2rem;
     gap: 2rem;
 }
-.card-category p{
+
+.card-category p {
     font-size: 2.5rem;
     font-family: sans-serif;
     text-transform: capitalize;
     position: relative;
     font-family: 'Pacifico',cursive;
 }
-.card-category img{
-    width: 100%;
+
+.card-category img {
+    height: 220px;
+    width: 320px;
     max-width: 400px;
     border-radius: 10px; /* bordes redondeados */
     box-shadow: 0 4px 12px rgba(0,0,0,0.4); /* sombra para efecto moderno */
     transition: transform 0.3s ease; /* animación al hacer hover */
     cursor: pointer;
-
+    object-fit: contain; /* sirve para que el fondo no se ve aplastado */
+    
 }
-.card-category img:hover{
-    transform: scale(1.05); /* efecto zoom al pasar el mouse */
+
+.card-category img:hover {
+    transform: scale(1.05);
     box-shadow: 0 0 20px #00ffffc0;
-
 }
-.container h1{
+
+/* Flechas del carrusel */
+.carousel-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background-color: rgba(0, 0, 0, 0.6);
+    color: white;
+    border: none;
+    font-size: 2rem;
+    padding: 10px;
+    cursor: pointer;
+    border-radius: 50%;
+    z-index: 10;
+    transition: background 0.3s ease;
+}
+
+.carousel-btn:hover {
+    background-color: rgba(0, 0, 0, 0.8);
+}
+
+.carousel-btn.prev {
+    left: 10px;
+}
+
+.carousel-btn.next {
+    right: 10px;
+}
+.container h1, h2{
     font-family: 'Pacifico',cursive;
     display: flex;
     justify-content: center;
     align-items: center;
-    font-size: 2rem;
+   
+
+}
+.container h1{
+    font-size: 4.5rem;
+    
+}
+.container h2{
+     font-size: 2rem;
+     color: #2563eb;
 
 }
 

@@ -1,0 +1,128 @@
+.container-create-venta {
+
+    background:#ffffff;
+
+    padding:30px;
+
+    border-radius:15px;
+
+    box-shadow:0 5px 20px rgba(0,0,0,.08);
+
+    margin:20px;
+
+}
+
+.titulo-venta {
+
+    color:#0d4b9e;
+
+    margin-bottom:25px;
+
+}
+
+.form-create-venta{
+
+    display:flex;
+
+    gap:15px;
+
+    flex-wrap:wrap;
+
+    align-items:center;
+
+}
+
+.input-venta{
+
+    flex:1;
+
+    min-width:180px;
+
+    padding:12px;
+
+    border:1px solid #d9d9d9;
+
+    border-radius:8px;
+
+    font-size:15px;
+
+}
+
+.input-venta:focus{
+
+    outline:none;
+
+    border-color:#0d6efd;
+
+    box-shadow:0 0 5px rgba(13,110,253,.3);
+
+}
+
+.btn-crear-venta{
+
+    background:#0d6efd;
+
+    color:white;
+
+    border:none;
+
+    padding:12px 25px;
+
+    border-radius:8px;
+
+    cursor:pointer;
+
+    font-weight:bold;
+
+    transition:.3s;
+
+}
+
+.btn-crear-venta:hover{
+
+    background:#0b5ed7;
+
+}
+
+.linea-venta{
+
+    margin:35px 0;
+
+    border:none;
+
+    border-top:2px solid #e8e8e8;
+
+}
+
+.historial-ventas{
+
+    margin-top:20px;
+
+}
+
+.tabla-ventas{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+}
+
+.tabla-ventas th{
+    background:#0d6efd;
+    color:white;
+    padding:12px;
+    text-align:center;
+}
+
+.tabla-ventas td{
+    padding:12px;
+    text-align:center;
+    border-bottom:1px solid #ddd;
+}
+
+.tabla-ventas tr:nth-child(even){
+    background:#f8f9fa;
+}
+
+.tabla-ventas tr:hover{
+    background:#eef6ff;
+}

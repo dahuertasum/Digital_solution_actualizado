@@ -6,42 +6,45 @@
   .logo {
     width: 250px;
     border: 4px;
-    padding: 1rem;
-    border-radius: 12px;
-    
-  }
-  
-  .galeria {
-    display: flex;
-    flex-wrap: wrap;
-    position: sticky;
     justify-content: center;
-    gap: 2rem;
-    padding: 2rem;
-    max-width: 1500px;
-    margin: 0;
-   
-   
+    right: 3rem;
   
-  }
-  
-  .producto {
-    
-    background-color: white;
     border-radius: 12px;
-    padding: 1rem;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-    text-align: center;
-    width: 300px;
-      
     
-    transition: transform 0.3s;
-    font-size: 25px;
-    overflow: hidden;
-    
-    
-   
   }
+  
+.galeria{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:30px;
+    padding:40px;
+    max-width:1500px;
+    margin:40px auto;
+}
+  
+.producto{
+
+    width:280px;
+    min-height:470px;
+
+    background:#fff;
+
+    border-radius:15px;
+
+    padding:20px;
+
+    box-shadow:0 10px 25px rgba(0,0,0,.08);
+
+    transition:.3s;
+
+    display:flex;
+
+    flex-direction:column;
+
+    justify-content:space-between;
+
+}
   
 
 

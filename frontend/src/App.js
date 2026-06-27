@@ -1,112 +1,186 @@
 import './App.css';
 import './style/Productos.css';
 
-import icon from './img/icon.png';
 import Acer from './components/Acer';
 import Asus from './components/Asus';
+import Carrito from "./components/Carrito";
 import Hp from './components/Hp';
+import Inicio from './components/Inicio';
+import Ofertas from './components/Ofertas';
+import Producto from './components/Productos';
+import AdminDashBoard from './pages/AdminDashBoard';
+import CrearProducPage from './pages/CrearProductPage';
+import CrearVentas from './pages/CrearVentas';
 import LoginPage from './pages/LoginPage';
 import ProductosPage from './pages/ProductosPage';
-import CrearVentas from './pages/CrearVentas';
+import Registro from "./pages/Registro";
 
-import Buscador from './components/Buscador';
-import Inicio from './components/Inicio';
-import CrearProducPage from './pages/CrearProductPage';
-import AdminDashBoard from './pages/AdminDashBoard';
+import { imagenesAcer, productosAcer } from "./components/Acer";
+import { imagenesAsus, productosAsus } from "./components/Asus";
+import { imagenesHp, productosHp } from "./components/Hp";
 
+import { useState } from 'react';
+import { Route, BrowserRouter as Router, Routes } from 'react-router-dom';
 
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Navbar from './components/Navbar';
-import React, { useState } from 'react';
+
 import { AuthProvider } from './context/AuthContext';
+import { CartProvider } from './context/CartContext';
 
 function App() {
+
   const [busquedad, setBusquedad] = useState("");
-  const [carrito, setCarrito] = useState([]);
 
-  const agregarCarito = (producto) => {
-    setCarrito([...carrito, producto]);
-  };
+  
+  
+
   const [token, setToken] = useState(null);
+
   const handleLogin = (token) => {
-    console.log('Token recibido:', token);
-    setToken(token);  // Aquí puedes guardar el token en el estado si lo necesitas
+    console.log("Token recibido:", token);
+    setToken(token);
   };
 
-  const eliminarCarito = (index) => {
-    const newElement = carrito.filter((_, i) => i !== index);
-    setCarrito(newElement);
+  const todosLosProductos = [
+    ...productosAsus,
+    ...productosAcer,
+    ...productosHp
+  ];
+
+  const imagenes = {
+    ...imagenesAsus,
+    ...imagenesAcer,
+    ...imagenesHp
   };
+
+  const productosFiltradoss = todosLosProductos.filter(producto =>
+    producto.nombre.toLowerCase().includes(busquedad.toLowerCase())
+  );
 
   return (
     <AuthProvider>
-      <Router>
-        <div className="App">
-          
-          <header className="encabezado">
-            <Navbar />
-          </header>
 
-          <main className="contenido">
-            <Routes>
-               <Route path="/loginpage" element={
+      <CartProvider>
 
-                  <LoginPage onLogin={handleLogin}
-                    
-                 />
-                } />
+        <Router>
+
+          <div className="App">
+
+            <header className="encabezado">
+              <Navbar />
+            </header>
+
+            <main className="contenido">
+
+              <Routes>
+
+                <Route
+                  path="/"
+                  element={
+                    <Inicio
+                      busquedad={busquedad}
+                      setBusquedad={setBusquedad}
+                      
+                    />
+                  }
+                />
+
+                <Route
+                  path="/Inicio"
+                  element={
+                    <Inicio
+                      busquedad={busquedad}
+                      setBusquedad={setBusquedad}
+                      
+                    />
+                  }
+                />
+
+                <Route
+                  path="/loginpage"
+                  element={<LoginPage onLogin={handleLogin} />}
+                />
+                <Route path="/registro" element={<Registro />} />
+
                 <Route path="/admin" element={<AdminDashBoard />} />
-                <Route path="/list-product" element={
 
-                  <ProductosPage />
-                } />
+                <Route path="/list-product" element={<ProductosPage />} />
+
                 <Route path="/crear-producto" element={<CrearProducPage />} />
+
                 <Route path="/crear-venta" element={<CrearVentas />} />
 
-
-
-
-
-
-              <Route path="/" element={
-                <Inicio
-                  busquedad={busquedad}
-                  setBusquedad={setBusquedad}
-                  carrito={carrito}
-                  eliminarCarito={eliminarCarito}
-                  agregarCarito={agregarCarito}
+                <Route
+                  path="/asus"
+                  element={
+                    <Asus
+                     
+                      busquedad={busquedad}
+                      setBusquedad={setBusquedad}
+                    />
+                  }
                 />
-              } />
 
-              <Route path="/asus" element={
-                <Asus
-                  agregarCarito={agregarCarito}
-                  busquedad={busquedad}
-                  setBusquedad={setBusquedad}
+                <Route
+                  path="/acer"
+                  element={
+                    <Acer
+                      
+                      busquedad={busquedad}
+                      setBusquedad={setBusquedad}
+                    />
+                  }
                 />
-              } />
 
-              <Route path="/acer" element={
-                <Acer
-                  agregarCarito={agregarCarito}
-                  busquedad={busquedad}
-                  setBusquedad={setBusquedad}
+                <Route
+                  path="/hp"
+                  element={
+                    <Hp
+                      
+                      busquedad={busquedad}
+                      setBusquedad={setBusquedad}
+                    />
+                  }
                 />
-              } />
 
-              <Route path="/hp" element={
-                <Hp
-                  agregarCarito={agregarCarito}
-                  busquedad={busquedad}
-                  setBusquedad={setBusquedad}
+                <Route
+                  path="/ofertas"
+                  element={
+                    <Ofertas
+                      
+                      busquedad={busquedad}
+                      setBusquedad={setBusquedad}
+                    />
+                  }
                 />
-              } />
-            </Routes>
-          </main>
 
-          <div className='prueba'></div>
-        </div>
-      </Router>
+                <Route
+                  path="/Productos"
+                  element={
+                    <Producto
+                      lista={productosFiltradoss}
+                      
+                      imagenes={imagenes}
+                    />
+                  }
+                />
+
+                {/* NUEVA RUTA */}
+                <Route
+                  path="/carrito"
+                  element={<Carrito />}
+                />
+
+              </Routes>
+
+            </main>
+
+          </div>
+
+        </Router>
+
+      </CartProvider>
+
     </AuthProvider>
   );
 }

@@ -1,120 +1,66 @@
-import React from "react";
 import axios from 'axios';
 import { useEffect, useState } from 'react';
+
 import Buscador from '../components/Buscador';
-import Productos from "./Productos";
+import Carrusel from "./Carrusel";
+import Contenedor from "./Contenedor";
+import Footer from "./Footer";
+
 import '../style/Incicio.css';
-import { productosAsus } from "./Asus";
-import { productosAcer } from "./Acer";
-import { productosHp } from "./Hp";
-import {imagenesAsus} from "./Asus";
-import {imagenesAcer} from "./Acer";
-import {imagenesHp} from "./Hp";
-import TorreLogo from '../img/PcGamer/logos/torre1.jpg';
-import LogoMonitor from '../img/PcGamer/logos/monitorlogo.jpg'
-import LogoFuente from '../img/PcGamer/logos/fuentelogo1.jpg'
 
+function Inicio({ busquedad, setBusquedad }) {
 
+    const [productos, setProductos] = useState([]);
 
+    useEffect(() => {
 
-const Inicio = ({ busquedad, setBusquedad, carrito, eliminarCarito, agregarCarito }) => {
-  // Unir todos los productos
-  const todosLosProductos = [...productosAsus, ...productosAcer, ...productosHp];
-  const imagenes = {...imagenesAsus,...imagenesAcer,...imagenesHp};
-  
-  
+        axios.get("http://127.0.0.1:5000/productos")
 
-  // Filtro por búsqueda
-  const productosFiltradoss = todosLosProductos.filter(producto =>
-    producto.nombre.toLowerCase().includes(busquedad.toLowerCase())
-  );
-  const [productos, setProductos] = useState([]);
-  useEffect(() => {
-    axios.get("http://127.0.0.1:5000/productos")
-      .then(res => {
-        setProductos(res.data);
-      })
-      .catch(err => {
-        console.error("Error al obtener productos", err);
-      });
-  }, []);
+            .then(res => {
 
+                setProductos(res.data);
 
+            })
 
-  return (
-    
-    <>
-      
-      
+            .catch(err => {
 
-      
-        
-      <section className="container top-categories">
-        <h1 className="title-principal">Los mejores Productos</h1>
-        <div className="container-gamer">
+                console.error("Error al obtener productos", err);
 
-          <div className="card-category category-Combo">
-            <img
-            className="chasis"
-            src={TorreLogo}
-            alt="log-chasis"/>    
-            
-      
+            });
 
-            <p>Combos</p>
+    }, []);
 
-          </div>
-          <div className="card-category category-Fuentes">
-            <img              
-            className="chasis"
-            src={LogoFuente}
-            alt="log-chasis"/>
-            <p>Fuentes</p>
+    return (
 
-          </div>
-          <div className="card-category category-Monitores">
-            <img
-            className="chasis"
-            src={LogoMonitor}
-            alt="log-chasis"/>
-            <p>Monitores</p>
+        <>
 
-          </div>
+            <section className="container top-categories">
 
-        </div>
+                <Buscador
+                    busquedad={busquedad}
+                    setBusquedad={setBusquedad}
+                />
 
+                <h1 className="title-principal">
+                    Las Mejores Oportunidades
+                </h1>
 
+                <h2 className="title-secundario">
+                    Conoce nuestro Catálogo
+                </h2>
 
-      </section>
-      <Buscador busquedad={busquedad} setBusquedad={setBusquedad} />
+                <Carrusel />
 
+                <Contenedor />
 
+                <Footer />
 
-      
-      
-   
-      <div className="cont-pr">
-      <Productos lista={productosFiltradoss} agregarCarito={agregarCarito} imagenes={imagenes} />
+            </section>
 
+        </>
 
-      </div>
+    );
 
-      
-
-      <div className='carrito'>
-        <ul>
-          {carrito.map((p, i) => (
-            <li className='list' key={i}>
-              {p.nombre} - {p.precio}
-              <button className='delete-button' onClick={() => eliminarCarito(i)}>
-                Eliminar Producto
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </>
-  );
-};
+}
 
 export default Inicio;

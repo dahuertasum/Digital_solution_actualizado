@@ -1,6 +1,8 @@
-import { useState } from "react";
 import axios from 'axios';
-import '../style/CreateProduct.css';
+import { useState } from "react";
+
+import "../style/CreateProduct.css";
+import ProductosPage from "./ProductosPage";
 
 function CrearProducPage() {
   
@@ -45,47 +47,86 @@ function CrearProducPage() {
   
 
   return (
+
     <div className="container-create-product">
-      <h1>Crear Producto</h1>
-      <form className="form-create" onSubmit={handleSubmit}>
-        <input className="create-input"
-          type="text"
-          placeholder="Nombre"
-          value={nombre_producto}
-          onChange={(e) => setNombreProducto(e.target.value)}
-          required
-        />
-        <input className="create-input"
-          type="text"
-          placeholder="Descripción"
-          value={descripcion}
-          onChange={(e) => setDescripcion(e.target.value)}
-          required
-        />
-        <input className="create-input"
-          type="number"
-          placeholder="Precio"
-          value={precio}
-          onChange={(e) => setPrecio(e.target.value)}
-          required
-        />
-        <input className="create-input"
-          type="number"
-          placeholder="Stock"
-          value={stock}
-          onChange={(e) => setStock(e.target.value)}
-          required
-        />
-        <input className="create-input"
-          type="number"
-          placeholder="ID Proveedor"
-          value={id_proveedor}
-          onChange={(e) => setIdProveedor(e.target.value)}
-          required
-        />
-        <button className="boton-create" type="submit">Crear</button>
-      </form>
+
+        <h1 className="titulo-seccion">
+            Crear Producto
+        </h1>
+
+        <form
+            className="form-create"
+            onSubmit={handleSubmit}
+        >
+
+            <input
+                className="create-input"
+                type="text"
+                placeholder="Nombre"
+                value={nombre_producto}
+                onChange={(e)=>setNombreProducto(e.target.value)}
+                required
+            />
+
+            <input
+                className="create-input"
+                type="text"
+                placeholder="Descripción"
+                value={descripcion}
+                onChange={(e)=>setDescripcion(e.target.value)}
+                required
+            />
+
+            <input
+                className="create-input"
+                type="number"
+                placeholder="Precio"
+                value={precio}
+                onChange={(e)=>setPrecio(e.target.value)}
+                required
+            />
+
+            <input
+                className="create-input"
+                type="number"
+                placeholder="Stock"
+                value={stock}
+                onChange={(e)=>setStock(e.target.value)}
+                required
+            />
+
+            <input
+                className="create-input"
+                type="number"
+                placeholder="ID Proveedor"
+                value={id_proveedor}
+                onChange={(e)=>setIdProveedor(e.target.value)}
+                required
+            />
+
+            <button
+                className="boton-create"
+                type="submit"
+            >
+                Crear Producto
+            </button>
+
+        </form>
+
+        <hr className="linea"/>
+
+        <div className="listado-container">
+
+            <h2 className="title-list">
+                
+            </h2>
+
+            <ProductosPage/>
+
+        </div>
+
     </div>
+
   );
 }
 

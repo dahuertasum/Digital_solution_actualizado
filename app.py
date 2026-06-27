@@ -12,10 +12,11 @@ from models.usuario import Usuario, Producto, Proveedores, Clientes, Ventas
 from decoradores import requiere_rol
 # Importa CORS para permitir solicitudes desde otros orígenes (por ejemplo, desde tu frontend en React)
 from flask_cors import CORS
+from models.usuario import Usuario, Producto, Ventas, DetalleVenta
 # Importa json, si necesitas manipular datos en formato JSON
 import json
 import requests
-SECRET_KEY_RECAPTCHA = "6LdRPZArAAAAAKEJlyqO-foVZATGr6UcZfITzhkt"
+SECRET_KEY_RECAPTCHA = "6Le_J5ErAAAAALLIx4DtWU9hKUoHi33CUNFBJbb5"
 
 
 # Inicializa la aplicación Flask
@@ -30,12 +31,55 @@ app.config["JWT_SECRET_KEY"] = "Daniel-super-key"
 jwt = JWTManager(app)
 
 
+conexion = mysql.connector.connect(
+    host="localhost",
+    user="root",
+    password="Daniel199706*",
+    database="digital_solution"
+)
+cursor = conexion.cursor(dictionary=True)
+
+
+
 
 
 # ------------------------------------------------------------------
 # RUTAS PARA USUARIOS
 # ------------------------------------------------------------------
 
+@app.route("/crear-admin", methods=["GET"])
+def crear_admin():
+    password_plana = "admin123"
+
+    # Encriptar con bcrypt (coherente con el login)
+    password_hash = bcrypt.hashpw(
+        password_plana.encode(),
+        bcrypt.gensalt()
+    ).decode()
+
+    sql = """
+    INSERT INTO usuarios (nombre, email, contraseña, id_rol)
+    VALUES (%s, %s, %s, %s)
+    """
+
+    valores = (
+        "Administradorr",
+        "admin@adminn.com",
+        password_hash,
+        1  # 👈 ADMIN
+    )
+
+    cursor.execute(sql, valores)
+    conexion.commit()
+
+    return jsonify({
+        "mensaje": "Administrador creado correctamente",
+        "email": "admin@admin.com",
+        "password": "admin123"
+    })
+
+
+        
 # Endpoint para obtener la lista de usuarios (requiere que el usuario esté autenticado)
 @app.route("/usuarios", methods=["GET"])
 @jwt_required()  # Solo usuarios autenticados pueden ver la lista
@@ -48,56 +92,45 @@ def obtener_usuarios():
 
 # Endpoint para el login (autenticación de usuario)
 @app.route("/login", methods=["POST"])
-def login():
-    
 
+def login():
     # Obtiene el JSON enviado en la solicitud POST
     data = request.get_json()
-    print("BODY:", data)
     # Extrae el email y la contraseña (asegúrate de que en el JSON la clave sea "contraseña")
-
-    #------------------------captcha----------------------------------------------------------------
 
     email = data.get("email")
     contraseña = data.get("contraseña")
-    captcha_token = data.get("captcha")
-
+    captcha_token = data.get("captcha_token")
+    #Captchan---------------------------------------------------
     if not captcha_token:
+
         return jsonify({"error": "Falta el captcha"}), 400
 
     # Verificar el CAPTCHA con Google
-    verify_response = requests.post(
-        "https://www.google.com/recaptcha/api/siteverify",
+    response = requests.post(
+        'https://www.google.com/recaptcha/api/siteverify',
         data={
-            "secret": SECRET_KEY_RECAPTCHA,
-            "response": captcha_token
+            'secret': SECRET_KEY_RECAPTCHA,
+            'response': captcha_token
         }
     )
 
-    resultado = verify_response.json()
-    print("Datos recibidos:", resultado)
+    result = response.json()
+    print("Resultado reCAPTCHA:", result)
 
-    if not resultado.get("success"):
-        return jsonify({"error": "Captcha inválido"}), 400
-    
-    print("Captcha enviado:", captcha_token)
-    print("Respuesta de Google:", resultado)
-
-    #----------------------------------------------------------------------------------------------
+    if not result.get('success'):
+        return jsonify({'error': 'Falló la verificación CAPTCHA'}), 400
 
 
 
+
+    #------------------------------------------------------------------
     # Conecta a la base de datos MySQL usando las credenciales y la base de datos "digital_solution"
-    conexion = mysql.connector.connect(
-        host="localhost",
-        user="root",
-        password="Daniel199706*",
-        database="digital_solution"
-    )
+   
     # Crea un cursor que retorna diccionarios (para poder acceder a los campos por nombre)
-    cursor = conexion.cursor(dictionary=True)
+    
 
-    try:
+    try: 
         # Ejecuta una consulta SQL para buscar al usuario según su email
         query = "SELECT id_usuarios, contraseña, id_rol, nombre  FROM usuarios WHERE email = %s"
         cursor.execute(query, (email,))
@@ -121,12 +154,12 @@ def login():
         else:
             # Si no se encuentra el usuario o la contraseña no coincide, retorna un error de credenciales incorrectas
             return jsonify({"error": "Credenciales incorrectas"}), 401
+    except Exception as e:
+        print("Error en login:", e)
+        return jsonify({"error": "Ocurrió un error en el servidor"}), 500
           
             
-    finally:
-        # Cierra el cursor y la conexión a la base de datos
-        cursor.close()
-        conexion.close()
+    
     
 # Endpoint para actualizar un usuario (PUT) basado en su id
 @app.route("/usuarios/<int:id_usuarios>", methods=["PUT"])
@@ -156,23 +189,31 @@ def eliminar_usuario(id_usuarios):
 
 # Endpoint para crear un nuevo usuario (POST)
 @app.route("/usuarios", methods=["POST"])
-@jwt_required()  # Solo usuarios autenticados pueden crear nuevos usuarios
 def crear_usuario():
-    # Obtiene los datos JSON enviados en la solicitud
+
     datos = request.json
-    # Crea una instancia del modelo Usuario con los datos proporcionados
+
     nuevo_usuario = Usuario(
         nombre=datos["nombre"],
         email=datos["email"],
         contraseña=datos["contraseña"],
-        tipo_usuario=datos["tipo_usuario"]
+        tipo_usuario="Admin",   # Se asigna automáticamente
+        id_rol=2                  # 2 = Cliente
     )
-    # Llama al método guardar del modelo Usuario
+
     resultado = nuevo_usuario.guardar()
+
     if resultado:
-        return jsonify({"mensaje": "Usuario creado correctamente"}), 201
-    else:
-        return jsonify({"error": "No se pudo crear el usuario"}), 500
+        return jsonify({
+            "mensaje": "Usuario creado correctamente"
+        }), 201
+
+    return jsonify({
+        "error": "No se pudo crear el usuario"
+    }), 500
+
+
+
     
 
 # ------------------------------------------------------------------
@@ -231,6 +272,27 @@ def eliminar_producto(id_producto):
         return jsonify({"mensaje": "Producto eliminado correctamente"}), 200
     else:
         return jsonify({"error": "No se pudo eliminar el Producto"}), 500
+    
+@staticmethod
+def actualizar_stock(id_producto,cantidad):
+
+    try:
+
+        sql="""
+        UPDATE productos
+        SET stock = stock - %s
+        WHERE id_producto=%s
+        """
+
+        cursor.execute(sql,(cantidad,id_producto))
+        conexion.commit()
+
+        return True
+
+    except Exception as e:
+
+        print(e)
+        return False
     
 
 # ------------------------------------------------------------------
@@ -363,8 +425,72 @@ def crear_ventas():
         return jsonify({"mensaje": "Venta fue creada correctamente"}), 201
      else:
         return jsonify({"error": "No se pudo crear la venta"}), 400
+     
+@app.route("/ventas", methods=["GET"])
+@jwt_required()
+def obtener_ventas():
+
+    ventas = Ventas.obtener_todas()
+
+    return jsonify(ventas), 200
          
     
+
+# ------------------------------------------------------------------
+# RUTAS PARA Detalles_Ventas
+# ------------------------------------------------------------------
+
+@app.route("/finalizar-compra",methods=["POST"])
+def finalizar_compra():
+
+    datos=request.json
+    print(datos)
+
+    venta=Ventas(
+
+        datos["fecha_venta"],
+        datos["id_clientes"],
+        datos["total"],
+        datos["metodo_pago"],
+        datos["id_usuarios"]
+
+    )
+
+    id_venta=venta.guardar()
+    if id_venta is None:
+        return jsonify({
+            "error": "No se pudo guardar la venta"
+        }), 400
+
+    for producto in datos["productos"]:
+
+        subtotal=producto["precio"]*producto["cantidad"]
+
+        detalle=DetalleVenta(
+
+            id_venta,
+            producto["id_producto"],
+            producto["cantidad"],
+            producto["precio"],
+            subtotal
+
+        )
+
+        detalle.guardar()
+
+        Producto.actualizar_stock(
+
+            producto["id_producto"],
+            producto["cantidad"]
+
+        )
+
+    return jsonify({
+
+        "mensaje":"Compra realizada correctamente"
+
+    }),201
+
 
 
 # ------------------------------------------------------------------
